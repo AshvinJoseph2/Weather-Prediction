@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WEATHER FORCAST</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+        integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+
+<body style="min-height: 100vh; background-color: black;">
+    <div style="width:1000px; height: 500px; background-size: cover; background-image: url(https://thumbs.dreamstime.com/b/closeup-delicate-wispy-texture-cotton-candy-pink-clouds-painted-across-velvet-evening-sky-316678652.jpg); margin-top: 100px; border-radius: 30px;"
+        class="container">
+        <div style="padding-top: 80px;" class="text-center">
+            <input id="userInput"
+                style="border: solid; border-color: rgb(54, 119, 231); border-radius: 20px; border-width: 5px; width: 300px; height: 50px;"
+                type="text" placeholder="Name of the Place" class="text-center">
+            <button onclick="weatherDetails()" class="btn btn-primary mb-1 pe-4"
+                style="cursor: pointer; border: solid; border-color:  rgb(54, 119, 231); border-radius: 20px; border-width: 5px; width: 50px; height: 50px;"><i
+                    class="fa-solid fa-magnifying-glass fa-lg d-flex" style="color: #fcfcfc;"></i></button>
+        </div>
+        <div id="output" style="width: 90%; height: 50%; margin-top: 50px;"
+            class="container d-flex p-1 justify-content-evenly">
+
+        </div>
+    </div>
+</body>
+<script>
+    
+    const weatherDetails = async () => {
+        const userInputPlace = userInput.value
+        if (userInputPlace) {
+            const today = new Date();
+            const day = today.getDate()
+            const month = today.getMonth()+1
+            const year = today.getFullYear()
+            const hours = today.getHours()
+            const min = today.getMinutes()    
+            const sec = today.getSeconds()
+            try {
+                const result = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${userInputPlace}&appid=8ac5c4d57ba6a4b3dfcf622700447b1e&units=metric`)
+                console.log(result);
+                if (result.status == 200) {
+                    const response = await result.json()
+                    const CountryWD = JSON.stringify(response)
+                    const CountryWeatherDetails = JSON.parse(CountryWD)
+                    console.log(CountryWeatherDetails);
+                    const Weather = CountryWeatherDetails.weather[0]
+                    console.log(Weather);
+                    output.innerHTML = `
+                     <div style="width: 40%; height: 100%;" class="text-center">
+                        <h1 style="font-size: 80px;" >${CountryWeatherDetails.main.temp}°C</h1>
+                        <h2 style="font-size: 50px;" >${CountryWeatherDetails.name}</h2>
+                        <h3>${day}/${month}/${year}</h3>
+                        <h3>${hours}:${min}:${sec}</h3>
+                     </div>
+                     <div style="width: 25%; height: 100%;"  class="text-center">
+                        <h2 class="pt-5 pb-2"><i class="fa-solid fa-cloud-sun fa-2xl" style="color: #f2f2f2;"></i></h2>
+                        <h4>Clouds <br> ${Weather.description}</h4>
+                        <h4 class="p-3">Humidity <br> ${CountryWeatherDetails.main.humidity}</h4>
+                    </div>
+                    <div style="width: 25%; height: 100%;" class="text-center">
+                       <h2 class="pt-5 pb-2"><i class="fa-solid fa-wind fa-2xl" style="color: #f4f5f5;"></i></h2>
+                       <h4>Wind <br> ${CountryWeatherDetails.wind.speed}</h4>
+                       <h4 class="p-3">Preassure <br> ${CountryWeatherDetails.main.pressure}</h4>
+                    </div>
+                    `
+                } else {
+                    alert('City Not Found,Try Another')
+
+                }
+            } catch (err) {
+                console.log(err);
+
+            }
+        } else {
+            alert('Please Enter the Location')
+        }
+    }
+</script>
+</html>
